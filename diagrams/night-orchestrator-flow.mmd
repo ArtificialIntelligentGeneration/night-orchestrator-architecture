@@ -1,0 +1,19 @@
+flowchart TD
+  UI["UI: Night Shift Dashboard"] --> API["API: /night-shift/start|stop|status"]
+  API --> DB[("PostgreSQL: settings + durable state")]
+  DAEMON["Runner: NightShiftDaemon"] --> DB
+  DB --> DAEMON
+  DAEMON --> AGENTS["Agent Iteration: plan -> execute -> verify"]
+  AGENTS --> DAEMON
+  DAEMON --> METRICS["Metrics: status, tokens, budget, progress"]
+  METRICS --> API
+  API --> UI
+  DAEMON --> REPORT["Morning Report"]
+  REPORT --> DB
+
+  DAEMON -->|quota exhausted| SLEEPQ["sleeping_quota"]
+  DAEMON -->|rate limit| SLEEPR["sleeping_rate_limit"]
+  DAEMON -->|fatal infrastructure error| ERROR["error"]
+  SLEEPQ --> DB
+  SLEEPR --> DB
+  ERROR --> DB
